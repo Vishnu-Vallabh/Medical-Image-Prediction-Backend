@@ -1,41 +1,12 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-import torch
-from transformers import ViTImageProcessor, ViTForImageClassification
 from PIL import Image
 import io
-import base64
 import os
 import numpy as np
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend communication
-
-# Global variables for model
-model = None
-processor = None
-device = None
-
-def load_model():
-    """Load the tiny ViT model for image classification"""
-    global model, processor, device
-    
-    try:
-        print("Loading tiny ViT model (under 300MB)...")
-        device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
-        print(f"Using device: {device}")
-        
-        # Load tiny ViT model (much smaller - around 85MB)
-        processor = ViTImageProcessor.from_pretrained('google/vit-base-patch16-224')
-        model = ViTForImageClassification.from_pretrained('google/vit-base-patch16-224')
-        
-        model.to(device)
-        model.eval()
-        print("Tiny ViT model loaded successfully!")
-        return True
-    except Exception as e:
-        print(f"Error loading model: {e}")
-        return False
 
 def analyze_image_features(image):
     """Extract basic image features for medical analysis"""
